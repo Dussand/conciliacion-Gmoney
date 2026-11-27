@@ -2,7 +2,7 @@ import streamlit as st
 import pandas as pd
 import re
 
-from bancos import bcp
+from bancos import bcp, ibk
 
 # --- Entorno ---
 ENTORNO: str = st.secrets["general"]["entorno"]
@@ -71,7 +71,16 @@ COLUMNAS_BANCO: dict[str, dict] = {
         "cuenta_origen":   None,
         "pais":            None,
     },
-    # IBK se agrega aquí cuando se onboardee
+    "IBK": {
+        "operacion_id":    "operacion_ibk",    # creadas por bancos.ibk.preprocesar_eecc
+        "fecha_operacion": "fecha_ibk",
+        "amount":          "monto_ibk",
+        "moneda":          "moneda_ibk",       # creada por bancos.ibk.leer_eecc (cabecera «Cuenta:»)
+        "psptin":          "psptin_ibk",
+        "banco_codigo":    None,
+        "cuenta_origen":   None,
+        "pais":            None,
+    },
 }
 
 # --- Extensiones aceptadas en el uploader de EECC (default: txt, xlsx, csv) ---
@@ -79,6 +88,7 @@ EXTENSIONES_EECC_DEFAULT: list[str] = ["txt", "xlsx", "csv"]
 EXTENSIONES_EECC: dict[str, list[str]] = {
     "BBVA": ["xls", "txt"],   # "Movimientos del Día": texto tabulado con extensión .xls
     "BCP":  ["xlsx"],         # "últimos movimientos" de Telecrédito
+    "IBK":  ["xlsx"],         # Movimientos_<cuenta>_<fecha>.xlsx (dentro del zip de Mis Reportes)
 }
 
 # --- Filtro de ventana por banco: "hora" (default, ventana del ciclo), "dia" (fecha del ciclo) o "completo" (sin filtro) ---
@@ -86,11 +96,12 @@ EXTENSIONES_EECC: dict[str, list[str]] = {
 FILTRO_VENTANA_BANCO: dict[str, str] = {
     "BBVA": "dia",
     "BCP":  "dia",   # el robot concilia por fecha del ciclo
+    "IBK":  "dia",   # el EECC de IBK no trae hora por movimiento
     "GMONEY": "completo",   # sin corte horario: se ingesta todo, como el RPA (decisión del 02 nov)
 }
 
 # --- Bancos donde un EECC sin movimientos (tras aplicar sus reglas) es una carga válida ---
-EECC_VACIO_VALIDO: set[str] = {"BCP"}   # decisión del 22 oct
+EECC_VACIO_VALIDO: set[str] = {"BCP", "IBK"}   # decisión del 22 oct
 
 # --- Lectores por banco (reemplazan la lectura genérica xlsx/csv) ---
 def _leer_bbva(archivo) -> pd.DataFrame:
@@ -128,6 +139,7 @@ def _leer_bbva(archivo) -> pd.DataFrame:
 LECTORES_BANCO: dict[str, object] = {
     "BBVA": _leer_bbva,
     "BCP":  bcp.leer_eecc,
+    "IBK":  ibk.leer_eecc,
 }
 
 # --- Preprocesadores por banco (se aplican ANTES del rename de columnas) ---
@@ -184,4 +196,5 @@ PREPROCESADORES_BANCO: dict[str, object] = {
 # Preprocesadores que necesitan el ciclo (filtran por su fecha antes de extornos y repetidos)
 PREPROCESADORES_CON_CICLO: dict[str, object] = {
     "BCP": bcp.preprocesar_eecc,
+    "IBK": ibk.preprocesar_eecc,
 }

@@ -19,6 +19,7 @@ COLORES_BANCO = {
     "BCP":        "#3B82F6",
     "BBVA":       "#1D4ED8",
     "INTERBANK":  "#10B981",
+    "IBK":        "#10B981",
     "SCOTIABANK": "#EF4444",
 }
 
