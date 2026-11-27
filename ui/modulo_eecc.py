@@ -42,11 +42,16 @@ def mostrar_validacion(errores, df_mapeado, intento=None):
         col2.metric("Errores", 0)
         resumen = df_mapeado.attrs.get("resumen")
         if resumen:
-            st.caption(
-                f"Filas del día: {resumen['filas_del_dia']:,} · Otro día: {resumen['otro_dia']:,} · "
-                f"Extornos: {resumen['extorno']:,} · Sin PSP TIN: {resumen['sin_psptin']:,} · "
-                f"Repetidos: {resumen['repetidos']:,} · Monto total: S/ {resumen['monto_total']:,.2f}"
-            )
+            # Cada banco deja sus propios conteos; se muestran solo los que existen.
+            etiquetas = [
+                ("filas_del_dia", "Filas del día"), ("filas_dia", "Filas del día"), ("otro_dia", "Otro día"),
+                ("no_recaudacion", "No recaudación"), ("extorno", "Extornos"), ("sin_codigo", "Sin código"),
+                ("sin_psptin", "Sin PSP TIN"), ("repetidos", "Repetidos"),
+            ]
+            partes = [f"{texto}: {resumen[clave]:,}" for clave, texto in etiquetas if clave in resumen]
+            if "monto_total" in resumen:
+                partes.append(f"Monto total: S/ {resumen['monto_total']:,.2f}")
+            st.caption(" · ".join(partes))
         if total == 0:
             st.info("No hay movimientos para este bloque: se enviará la carga sin registros (es válido).")
         st.dataframe(df_mapeado.head(5), use_container_width=True)
