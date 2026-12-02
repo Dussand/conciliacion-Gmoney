@@ -280,6 +280,8 @@ MOTIVO_OTRO = "Otro motivo"
 MOTIVOS_NO_DISPONIBLE = [
     "Plataforma del banco en mantenimiento",
     "Credenciales de acceso rechazadas o bloqueadas",
+    "IP no autorizada en el portal (whitelist)",
+    "Código de acceso no llega al correo o llega tarde",
     "Estado de cuenta incompleto o sin las operaciones del bloque",
     "La plataforma no permite descargar el estado de cuenta",
     MOTIVO_OTRO,
